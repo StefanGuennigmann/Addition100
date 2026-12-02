@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Addition bis 100 – Hunderterfeld-Trainer</title>
+<style>
+  :root {
+    --bg-app: #f0f4f8;
+    --bg-card: #ffffff;
+    --border-subtle: #cbd5e1;
+    --grid-mid: #475569;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --blue-dot: #3b82f6;
+    --blue-soft: #dbeafe;
+    --blue-dark: #1d4ed8;
+    --red-dot: #ef4444;
+    --red-soft: #fee2e2;
+    --red-dark: #b91c1c;
+    --green-ok: #16a34a;
+    --green-soft: #dcfce7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Header / Einstellungen */
+  header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .title-area {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .title-area h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  select, button {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-main);
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.15s ease;
+  }
+
+  button:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  button.primary {
+    background: var(--blue-dot);
+    color: #ffffff;
+    border-color: var(--blue-dot);
+  }
+
+  button.primary:hover {
+    background: var(--blue-dark);
+  }
+
+  button.secondary-action {
+    background: #f8fafc;
+    color: var(--text-main);
+    border-color: #94a3b8;
+  }
+
+  button.secondary-action:hover {
+    background: #e2e8f0;
+  }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #f8fafc;
+    border: 1.5px solid var(--border-subtle);
+    padding: 0.4rem 0.75rem;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Hauptbereich */
+  main {
+    flex: 1;
+    padding: 1.25rem;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /* Aufgaben-Karte oben */
+  .equation-banner {
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    padding: 1rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .num-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    height: 58px;
+    padding: 0 1rem;
+    border-radius: 14px;
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .num-a {
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    border: 2px solid #93c5fd;
+  }
+
+  .num-b {
+    background: var(--red-soft);
+    color: var(--red-dark);
+    border: 2px solid #fca5a5;
+  }
+
+  .op-symbol {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .answer-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .eq-btn {
+    height: 58px;
+    padding: 0 1.25rem;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  #answer-input {
+    width: 96px;
+    height: 58px;
+    border-radius: 14px;
+    border: 2.5px solid var(--border-subtle);
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  #answer-input:focus {
+    border-color: var(--blue-dot);
+    background: #f8fafc;
+  }
+
+  #answer-input.correct {
+    border-color: var(--green-ok);
+    background: var(--green-soft);
+    color: #15803d;
+  }
+
+  #answer-input.wrong {
+    border-color: var(--red-dot);
+    background: var(--red-soft);
+    color: var(--red-dark);
+  }
+
+  .feedback-text {
+    width: 100%;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    min-height: 1.4rem;
+    color: var(--text-muted);
+  }
+
+  .feedback-text.ok {
+    color: var(--green-ok);
+  }
+
+  .feedback-text.err {
+    color: var(--red-dark);
+  }
+
+  /* Drei Hundertertafeln nebeneinander */
+  .boards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(270px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 940px) {
+    .boards-grid {
+      grid-template-columns: 1fr;
+      max-width: 410px;
+      margin: 0 auto;
+      width: 100%;
+    }
+  }
+
+  .board-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    padding: 1rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .board-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .board-title {
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .legend-dot.blue { background: var(--blue-dot); }
+  .legend-dot.red { background: var(--red-dot); }
+  .legend-dot.mix {
+    background: linear-gradient(90deg, var(--blue-dot) 50%, var(--red-dot) 50%);
+  }
+
+  .board-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+
+  .val-blue { background: var(--blue-soft); color: var(--blue-dark); }
+  .val-red { background: var(--red-soft); color: var(--red-dark); }
+  .val-sum { background: #f1f5f9; color: var(--text-main); }
+  .val-sum.solved { background: var(--green-soft); color: #15803d; }
+
+  /* 10x10 Hunderterfeld */
+  .hundred-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    width: 100%;
+    max-width: 310px;
+    aspect-ratio: 1 / 1;
+    border: 2px solid var(--grid-mid);
+    background: #ffffff;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cell {
+    border-right: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 12%;
+  }
+
+  /* Deutliche 5er-Struktur */
+  .cell[data-col="4"] {
+    border-right: 2px solid var(--grid-mid);
+  }
+  .cell[data-row="4"] {
+    border-bottom: 2px solid var(--grid-mid);
+  }
+  .cell[data-col="9"] {
+    border-right: none;
+  }
+  .cell[data-row="9"] {
+    border-bottom: none;
+  }
+
+  .dot {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.94);
+    user-select: none;
+  }
+
+  .dot.active {
+    transform: scale(1);
+  }
+
+  .dot.blue {
+    background-color: var(--blue-dot);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+  }
+
+  .dot.red {
+    background-color: var(--red-dot);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+  }
+
+  .cell-num {
+    font-size: 0.62rem;
+    color: #94a3b8;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  /* Auswahl-Reiter im Ergebnisfeld: "direkt" und "erst 10er" */
+  .mode-tabs {
+    width: 100%;
+    max-width: 310px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .mode-tab {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-subtle);
+    background: #f8fafc;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .mode-tab.active {
+    background: var(--blue-soft);
+    border-color: var(--blue-dot);
+    color: var(--blue-dark);
+  }
+
+  /* Platzhalter-Overlay wenn Summe noch nicht angezeigt wird */
+  .sum-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .sum-cover {
+    position: absolute;
+    inset: 0;
+    background: rgba(248, 250, 252, 0.93);
+    backdrop-filter: blur(2px);
+    border: 2px dashed #94a3b8;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 1rem;
+    text-align: center;
+    z-index: 5;
+    transition: opacity 0.25s ease;
+  }
+
+  .sum-cover.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sum-cover span {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Custom-Aufgaben-Eingabe & Punktestand */
+  .custom-bar {
+    background: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .custom-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .custom-inputs input {
+    width: 64px;
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-subtle);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .score-badge {
+    font-weight: 700;
+    color: var(--green-ok);
+    background: var(--green-soft);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-area">
+    <span style="font-size: 1.5rem;">🔵🔴</span>
+    <h1>Plus rechnen bis 100</h1>
+  </div>
+
+  <div class="controls">
+    <select id="level-select" onchange="newTask()" title="Schwierigkeitsstufe wählen">
+      <option value="z_e">Zehner + Einer (z. B. 30 + 4)</option>
+      <option value="ze_e_ohne">ZE + E ohne Zehnerübergang (z. B. 23 + 5)</option>
+      <option value="ze_z">ZE + Zehner (z. B. 34 + 20)</option>
+      <option value="ze_e_mit">ZE + E mit Zehnerübergang (z. B. 28 + 5)</option>
+      <option value="ze_ze_ohne">ZE + ZE ohne Zehnerübergang (z. B. 32 + 24)</option>
+      <option value="ze_ze_mit" selected>ZE + ZE mit Zehnern &amp; Einern (z. B. 38 + 53)</option>
+    </select>
+
+    <label class="toggle-pill" title="Zahlen in den Kreisen ein- oder ausblenden">
+      <input type="checkbox" id="chk-numbers" onchange="renderBoards()">
+      Zahlen anzeigen
+    </label>
+
+    <label class="toggle-pill" title="Summenfeld sofort anzeigen oder erst beim Lösen">
+      <input type="checkbox" id="chk-live-sum" onchange="toggleLiveSum()">
+      Summe sofort zeigen
+    </label>
+  </div>
+</header>
+
+<main>
+  <!-- Gleichung & Eingabe -->
+  <section class="equation-banner">
+    <div class="num-chip num-a" id="disp-a">38</div>
+    <span class="op-symbol">+</span>
+    <div class="num-chip num-b" id="disp-b">53</div>
+    <span class="op-symbol">=</span>
+    <div class="answer-group">
+      <input type="number" id="answer-input" min="0" max="100" inputmode="numeric" placeholder="?" onkeydown="if(event.key==='Enter') checkAnswer()">
+      <button class="primary eq-btn" onclick="checkAnswer()">✓ Prüfen</button>
+      <button class="secondary-action eq-btn" onclick="newTask()">🎲 Neue Aufgabe</button>
+    </div>
+    <div class="feedback-text" id="feedback">Zähle zusammen und vergleiche im Ergebnisfeld zwischen „direkt“ und „erst 10er“!</div>
+  </section>
+
+  <!-- Die 3 Hunderterfelder nebeneinander -->
+  <section class="boards-grid">
+    <!-- 1. Summand (Blau) -->
+    <div class="board-card">
+      <div class="board-header">
+        <div class="board-title">
+          <span class="legend-dot blue"></span>
+          1. Zahl
+        </div>
+        <div class="board-value val-blue" id="label-a">38</div>
+      </div>
+      <div class="hundred-grid" id="grid-a"></div>
+    </div>
+
+    <!-- 2. Summand (Rot) -->
+    <div class="board-card">
+      <div class="board-header">
+        <div class="board-title">
+          <span class="legend-dot red"></span>
+          2. Zahl
+        </div>
+        <div class="board-value val-red" id="label-b">53</div>
+      </div>
+      <div class="hundred-grid" id="grid-b"></div>
+    </div>
+
+    <!-- 3. Summe (Wechsel zwischen "direkt" und "erst 10er") -->
+    <div class="board-card">
+      <div class="board-header">
+        <div class="board-title">
+          <span class="legend-dot mix"></span>
+          Zusammen (Summe)
+        </div>
+        <div class="board-value val-sum" id="label-sum">?</div>
+      </div>
+
+      <div class="sum-wrapper">
+        <div class="hundred-grid" id="grid-sum"></div>
+        <div class="sum-cover" id="sum-cover">
+          <span>Rechne zuerst aus oder tippe hier, um die Summe anzuzeigen:</span>
+          <button onclick="revealSum(true)">👀 Summe zeigen</button>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Darstellung im Ergebnisfeld">
+        <button class="mode-tab active" id="tab-direct" role="tab" onclick="setDisplayMode('direct')">direkt</button>
+        <button class="mode-tab" id="tab-tens-first" role="tab" onclick="setDisplayMode('tens-first')">erst 10er</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eigene Aufgabe eingeben & Punktestand -->
+  <section class="custom-bar">
+    <div class="custom-inputs">
+      <strong>Eigene Aufgabe:</strong>
+      <input type="number" id="custom-a" min="1" max="99" value="38">
+      <span>+</span>
+      <input type="number" id="custom-b" min="1" max="99" value="53">
+      <button onclick="setCustomTask()">Übernehmen</button>
+    </div>
+    <div class="score-badge" id="score-badge">⭐ Gelöst: 0</div>
+  </section>
+</main>
+
+<script>
+  let numA = 38;
+  let numB = 53;
+  let sumRevealed = false;
+  let displayMode = 'direct'; // 'direct' | 'tens-first'
+  let solvedCount = 0;
+  let currentSolved = false;
+
+  function buildGrid(containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    for (let i = 0; i < 100; i++) {
+      const row = Math.floor(i / 10);
+      const col = i % 10;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.index = i + 1;
+      cell.dataset.row = row;
+      cell.dataset.col = col;
+      container.appendChild(cell);
+    }
+  }
+
+  buildGrid('grid-a');
+  buildGrid('grid-b');
+  buildGrid('grid-sum');
+
+  function renderNumberInGrid(containerId, count, colorClass, showNumbers) {
+    const cells = document.getElementById(containerId).children;
+    for (let i = 0; i < 100; i++) {
+      const n = i + 1;
+      const cell = cells[i];
+      cell.innerHTML = '';
+
+      if (n <= count) {
+        const dot = document.createElement('div');
+        dot.className = `dot ${colorClass} active`;
+        if (showNumbers) dot.textContent = n;
+        cell.appendChild(dot);
+      } else if (showNumbers) {
+        const span = document.createElement('span');
+        span.className = 'cell-num';
+        span.textContent = n;
+        cell.appendChild(span);
+      }
+    }
+  }
+
+  /*
+    Modus "direkt":
+    Beide Zahlen werden fortlaufend hintereinander gereiht:
+    zuerst 'a' blaue Kreise (Felder 1 .. a), direkt anschließend 'b' rote Kreise (Felder a+1 .. a+b).
+
+    Modus "erst 10er":
+    1. Volle 10er-Reihen der 1. Zahl (floor(a / 10) Reihen) in BLAU.
+    2. Volle 10er-Reihen der 2. Zahl (floor(b / 10) Reihen) in ROT.
+    3. In der darauffolgenden Reihe zuerst die Einer der 1. Zahl (a % 10) in BLAU,
+       und direkt daran anschließend die Einer der 2. Zahl (b % 10) in ROT –
+       falls die Zeile voll wird, läuft der Rest in die nächste Zeile um.
+  */
+  function getSumPlacement(a, b, mode) {
+    const blueCells = new Set();
+    const redCells = new Set();
+
+    if (mode === 'direct') {
+      for (let i = 0; i < a && i < 100; i++) {
+        blueCells.add(i);
+      }
+      for (let i = a; i < a + b && i < 100; i++) {
+        redCells.add(i);
+      }
+      return { blueCells, redCells };
+    }
+
+    // mode === 'tens-first'
+    const tensARows = Math.floor(a / 10);
+    const onesA = a % 10;
+    const tensBRows = Math.floor(b / 10);
+    const onesB = b % 10;
+
+    let currentRow = 0;
+
+    // 1. Blaue 10er-Reihen
+    for (let r = 0; r < tensARows && currentRow < 10; r++) {
+      for (let c = 0; c < 10; c++) {
+        blueCells.add(currentRow * 10 + c);
+      }
+      currentRow++;
+    }
+
+    // 2. Rote 10er-Reihen
+    for (let r = 0; r < tensBRows && currentRow < 10; r++) {
+      for (let c = 0; c < 10; c++) {
+        redCells.add(currentRow * 10 + c);
+      }
+      currentRow++;
+    }
+
+    // 3. Einer gemeinsam in der nächsten Zeile: erst onesA blau, direkt daran onesB rot (mit Umbruch in Folgezeile)
+    let cursor = currentRow * 10;
+    for (let i = 0; i < onesA && cursor < 100; i++) {
+      blueCells.add(cursor++);
+    }
+    for (let i = 0; i < onesB && cursor < 100; i++) {
+      redCells.add(cursor++);
+    }
+
+    return { blueCells, redCells };
+  }
+
+  function renderSumGrid(showNumbers, mode) {
+    const cells = document.getElementById('grid-sum').children;
+    const { blueCells, redCells } = getSumPlacement(numA, numB, mode);
+
+    for (let i = 0; i < 100; i++) {
+      const n = i + 1;
+      const cell = cells[i];
+      cell.innerHTML = '';
+
+      if (blueCells.has(i)) {
+        const dot = document.createElement('div');
+        dot.className = 'dot blue active';
+        if (showNumbers) dot.textContent = n;
+        cell.appendChild(dot);
+      } else if (redCells.has(i)) {
+        const dot = document.createElement('div');
+        dot.className = 'dot red active';
+        if (showNumbers) dot.textContent = n;
+        cell.appendChild(dot);
+      } else if (showNumbers) {
+        const span = document.createElement('span');
+        span.className = 'cell-num';
+        span.textContent = n;
+        cell.appendChild(span);
+      }
+    }
+  }
+
+  function updateModeTabs() {
+    document.getElementById('tab-direct').classList.toggle('active', displayMode === 'direct');
+    document.getElementById('tab-tens-first').classList.toggle('active', displayMode === 'tens-first');
+  }
+
+  function renderBoards() {
+    const showNumbers = document.getElementById('chk-numbers').checked;
+
+    document.getElementById('disp-a').textContent = numA;
+    document.getElementById('disp-b').textContent = numB;
+    document.getElementById('label-a').textContent = numA;
+    document.getElementById('label-b').textContent = numB;
+    document.getElementById('custom-a').value = numA;
+    document.getElementById('custom-b').value = numB;
+
+    renderNumberInGrid('grid-a', numA, 'blue', showNumbers);
+    renderNumberInGrid('grid-b', numB, 'red', showNumbers);
+    renderSumGrid(showNumbers, displayMode);
+    updateModeTabs();
+
+    const cover = document.getElementById('sum-cover');
+    const sumLabel = document.getElementById('label-sum');
+
+    if (sumRevealed) {
+      cover.classList.add('hidden');
+      sumLabel.textContent = numA + numB;
+      sumLabel.classList.add('solved');
+    } else {
+      cover.classList.remove('hidden');
+      sumLabel.textContent = '?';
+      sumLabel.classList.remove('solved');
+    }
+  }
+
+  function setDisplayMode(mode) {
+    displayMode = mode;
+    sumRevealed = true;
+    renderBoards();
+  }
+
+  function revealSum(animate = false) {
+    sumRevealed = true;
+    renderBoards();
+
+    if (animate) {
+      const cells = document.getElementById('grid-sum').children;
+      const { blueCells, redCells } = getSumPlacement(numA, numB, displayMode);
+      const activeSet = new Set([...blueCells, ...redCells]);
+
+      let delayIdx = 0;
+      activeSet.forEach(idx => {
+        const dot = cells[idx]?.querySelector('.dot');
+        if (dot) {
+          dot.classList.remove('active');
+          setTimeout(() => {
+            dot.classList.add('active');
+          }, 20 * (++delayIdx));
+        }
+      });
+    }
+  }
+
+  function toggleLiveSum() {
+    if (document.getElementById('chk-live-sum').checked) {
+      revealSum(true);
+    } else if (!currentSolved) {
+      sumRevealed = false;
+      renderBoards();
+    }
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function newTask() {
+    const level = document.getElementById('level-select').value;
+    let a = 38, b = 53;
+
+    switch (level) {
+      case 'z_e': {
+        a = randInt(1, 8) * 10;
+        b = randInt(1, 9);
+        break;
+      }
+      case 'ze_e_ohne': {
+        const z = randInt(1, 8);
+        const e1 = randInt(1, 8);
+        const e2 = randInt(1, 9 - e1);
+        a = z * 10 + e1;
+        b = e2;
+        break;
+      }
+      case 'ze_z': {
+        const z1 = randInt(1, 7);
+        const e1 = randInt(0, 9);
+        const z2 = randInt(1, 8 - z1);
+        a = z1 * 10 + e1;
+        b = z2 * 10;
+        break;
+      }
+      case 'ze_e_mit': {
+        const z = randInt(1, 7);
+        const e1 = randInt(2, 9);
+        const e2 = randInt(11 - e1, 9);
+        a = z * 10 + e1;
+        b = e2;
+        break;
+      }
+      case 'ze_ze_ohne': {
+        const z1 = randInt(1, 7);
+        const z2 = randInt(1, 8 - z1);
+        const e1 = randInt(1, 8);
+        const e2 = randInt(1, 9 - e1);
+        a = z1 * 10 + e1;
+        b = z2 * 10 + e2;
+        break;
+      }
+      case 'ze_ze_mit': {
+        const z1 = randInt(1, 5);
+        const z2 = randInt(1, 7 - z1);
+        const e1 = randInt(2, 9);
+        const e2 = randInt(11 - e1, 9);
+        a = z1 * 10 + e1;
+        b = z2 * 10 + e2;
+        break;
+      }
+    }
+
+    startTask(a, b);
+  }
+
+  function setCustomTask() {
+    let a = parseInt(document.getElementById('custom-a').value, 10);
+    let b = parseInt(document.getElementById('custom-b').value, 10);
+    if (isNaN(a) || a < 1) a = 1;
+    if (isNaN(b) || b < 1) b = 1;
+    if (a + b > 100) {
+      alert('Die Summe darf höchstens 100 sein!');
+      return;
+    }
+    startTask(a, b);
+  }
+
+  function startTask(a, b) {
+    numA = a;
+    numB = b;
+    currentSolved = false;
+    sumRevealed = document.getElementById('chk-live-sum').checked;
+
+    const inp = document.getElementById('answer-input');
+    inp.value = '';
+    inp.classList.remove('correct', 'wrong');
+
+    const fb = document.getElementById('feedback');
+    fb.textContent = 'Zähle zusammen und vergleiche im Ergebnisfeld zwischen „direkt“ und „erst 10er“!';
+    fb.className = 'feedback-text';
+
+    renderBoards();
+    inp.focus();
+  }
+
+  function checkAnswer() {
+    const inp = document.getElementById('answer-input');
+    const val = parseInt(inp.value, 10);
+    const fb = document.getElementById('feedback');
+    const target = numA + numB;
+
+    if (isNaN(val)) {
+      fb.textContent = 'Gib zuerst eine Zahl ein!';
+      fb.className = 'feedback-text err';
+      inp.focus();
+      return;
+    }
+
+    if (val === target) {
+      inp.classList.remove('wrong');
+      inp.classList.add('correct');
+      fb.textContent = `🎉 Super! ${numA} + ${numB} = ${target}`;
+      fb.className = 'feedback-text ok';
+
+      if (!currentSolved) {
+        currentSolved = true;
+        solvedCount++;
+        document.getElementById('score-badge').textContent = `⭐ Gelöst: ${solvedCount}`;
+      }
+      revealSum(true);
+    } else {
+      inp.classList.remove('correct');
+      inp.classList.add('wrong');
+      fb.textContent = `Noch nicht ganz (${val}). Schau dir die Darstellung im Ergebnisfeld an!`;
+      fb.className = 'feedback-text err';
+      revealSum(true);
+      inp.select();
+    }
+  }
+
+  startTask(38, 53);
+</script>
+</body>
+</html>
